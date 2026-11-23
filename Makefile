@@ -1,5 +1,5 @@
-DIRECTORYDATA := /home/${USER}/test/data
-DIRECTORYCOMPOSE := /home/${USER}/test/piscine-data/srcs/docker-compose.yml
+DIRECTORYDATA := /home/guillaume/data/data
+DIRECTORYCOMPOSE := /home/guillaume/data/piscine-data/srcs/docker-compose.yml
 POSTGRESQLVOLUME := $(DIRECTORYDATA)/piscineds
 PGADMINVOLUME := $(DIRECTORYDATA)/pgadmindata
 

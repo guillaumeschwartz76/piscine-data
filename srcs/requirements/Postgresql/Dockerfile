@@ -30,6 +30,9 @@ COPY ./tools/generateTable.sh /usr/local/bin/generateTable.sh
 # Donne les droits d'exécution
 RUN chmod +x /usr/local/bin/generateTable.sh
 
+COPY ./tools/generateTable2.sh /usr/local/bin/generateTable2.sh
+RUN chmod +x /usr/local/bin/generateTable2.sh
+
 USER postgres
 
 RUN echo "host all all 0.0.0.0/0 trust" >> /var/lib/postgresql/18/main/pg_hba.conf

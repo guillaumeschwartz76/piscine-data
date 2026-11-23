@@ -3,6 +3,7 @@ FROM debian:bookworm
 
 # Empêcher les installations interactives
 ENV DEBIAN_FRONTEND=noninteractive
+ENV PGADMIN_PLATFORM_TYPE=debian
 
 # 1. Installer les dépendances de base
 RUN apt update && apt install -y \
