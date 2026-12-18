@@ -1,46 +1,28 @@
 #!/bin/bash
+set -euo pipefail
 
-echo "generateTable 2 customers"
+echo "generateTable 2 items"
 
-name_Table="customers"
+repertoire="/tmp/csv/item"
+fichier_items="$repertoire/item.csv"
 
-psql -d piscineds -c "DROP TABLE IF EXISTS \"$name_Table\";"
+if [ -d "$repertoire" ] && [ -f "$fichier_items" ]; then
+    echo "repertoir csv item found"
 
-psql -d piscineds -c "CREATE TABLE \"$name_Table\" (
-event_time TIMESTAMPTZ,
-event_type VARCHAR(50),
-product_id INTEGER,
-price NUMERIC(10,2),
-user_id BIGINT,
-user_session UUID
-);"
+    psql -d piscineds -v ON_ERROR_STOP=1 -c "DROP TABLE IF EXISTS items;"
 
-echo "création table customers"
-psql -d piscineds -c "GRANT ALL PRIVILEGES ON TABLE \"$name_Table\" TO \"gschwart\";"
+    psql -d piscineds -v ON_ERROR_STOP=1 -c "CREATE TABLE items (
+        product_id INTEGER,
+        category_id BIGINT,
+        category_code VARCHAR(50),
+        brand VARCHAR(50)
+    );"
 
+    psql -d piscineds -v ON_ERROR_STOP=1 -c "\copy items FROM '$fichier_items' DELIMITER ',' CSV HEADER;"
+    psql -d piscineds -v ON_ERROR_STOP=1 -c "GRANT ALL PRIVILEGES ON TABLE \"items\" TO \"gschwart\";"
 
-
-# UNION ALL fusionne les tables et conserve les doublons contrairement a UNION
-psql -d piscineds -c "
-INSERT INTO customers
-SELECT *
-FROM data_2022_oct
-UNION ALL
-SELECT *
-FROM data_2022_nov
-UNION ALL
-SELECT *
-FROM data_2022_dec
-UNION ALL
-SELECT *
-FROM data_2023_jan;"
-
-#ou l'on crée la table customers avec les colonnes et les types de la 1er table
-#CREATE TABLE customers AS
-#SELECT * FROM data_2022_oct
-#UNION ALL
-#SELECT * FROM data_2022_nov
-#UNION ALL
-#SELECT * FROM data_2022_dec
-#UNION ALL
-#SELECT * FROM data_2023_jan;
+    echo "items table create"
+else
+    echo "repertoir csv item or item.csv not found: erreur" >&2
+    exit 1
+fi

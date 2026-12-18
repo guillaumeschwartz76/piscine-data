@@ -1,0 +1,58 @@
+services:
+
+  postgres:
+    container_name: postgres
+    build:
+      context: ./requirements/Postgresql
+    networks:
+      - post
+    ports:
+      - 5432:5432
+    restart: always
+    volumes:
+      - postgres_data:/var/lib/postgresql/18
+      - ../subject:/tmp/csv
+    environment:
+      - POSTGRES_USER=${POSTGRES_USER}
+      - POSTGRES_PASSWORD=${POSTGRES_PW}
+      - POSTGRES_DB=${POSTGRES_DB}
+
+  pgadmin:
+    container_name: pgadmin
+    build:
+      context: ./requirements/pgadmin
+    networks:
+      - post
+    expose:
+      - 80
+    restart: always
+    ports:
+      - "5050:80"
+    depends_on:
+      - postgres
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+      # Ce lien permet de voir tes scripts SQL sur ta VM et dans pgAdmin
+      - ./requirements/pgadmin/scripts:/var/lib/pgadmin/storage/gschwart_student.fr/scripts
+    environment:
+      - PGADMIN_DEFAULT_EMAIL=${PGADMIN_EMAIL}
+      - PGADMIN_DEFAULT_PASSWORD=${PGADMIN_PASSWORD}
+
+volumes:
+  postgres_data:
+    driver: local
+    driver_opts:
+      type: 'none'
+      o: 'bind'
+      device: '/home/guillaume/data/data/piscineds'
+  pgadmin_data:
+    driver: local
+    driver_opts:
+      type: 'none'
+      o: 'bind'
+      device: '/home/guillaume/data/data/pgadmindata'
+
+networks:
+  post:
+    driver: bridge
+

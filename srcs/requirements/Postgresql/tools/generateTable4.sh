@@ -1,27 +1,21 @@
-
-
 #!/bin/bash
+set -euo pipefail
 
-echo "generateTable 4 clean"
+echo "generateTable 4 suppression doublon"
 
-name_Table3="customers"
-
-psql -d piscineds -c "
+psql -d piscineds -v ON_ERROR_STOP=1 -c "
 -- 1. Suppression des doublons strictement identiques
--- self join
-
 DELETE FROM customers AS a
 USING customers AS b
 WHERE a.ctid < b.ctid
-AND a.event_time = b.event_time
-AND a.event_type = b.event_type
-AND a.product_id = b.product_id
-AND a.user_id = b.user_id
-AND a.user_session = b.user_session;
+  AND a.event_time IS NOT DISTINCT FROM b.event_time
+  AND a.event_type IS NOT DISTINCT FROM b.event_type
+  AND a.product_id IS NOT DISTINCT FROM b.product_id
+  AND a.price IS NOT DISTINCT FROM b.price
+  AND a.user_id IS NOT DISTINCT FROM b.user_id
+  AND a.user_session IS NOT DISTINCT FROM b.user_session;
 
-
--- 2. Suppression des événements répétés à une seconde d'intervalle
--- donnée temporairement stocker cte
+-- 2. Suppression des événements répétés à une seconde d'intervalle ou moins
 WITH ordered_events AS (
     SELECT
         ctid,
@@ -36,9 +30,9 @@ duplicates AS (
     SELECT ctid
     FROM ordered_events
     WHERE previous_time IS NOT NULL
-    AND event_time - previous_time <= INTERVAL '1 second'
+      AND event_time - previous_time <= INTERVAL '1 second'
 )
-
 DELETE FROM customers AS c
 USING duplicates AS d
-WHERE c.ctid = d.ctid;"
+WHERE c.ctid = d.ctid;
+"

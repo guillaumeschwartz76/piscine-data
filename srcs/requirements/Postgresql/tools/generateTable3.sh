@@ -1,21 +1,33 @@
 #!/bin/bash
+set -euo pipefail
 
-echo "generateTable 3 clean"
+echo "generateTable 3 customers and Union all"
 
-name_Table3="customers"
+name_Table="customers"
 
-psql -d piscineds -c "
-DELETE FROM customers AS a
-USING customers AS b
-WHERE a.ctid < b.ctid
-AND a.event_time = b.event_time
-AND a.event_type = b.event_type
-AND a.product_id = b.product_id
-AND a.user_id = b.user_id
-AND a.user_session = b.user_session
+psql -d piscineds -v ON_ERROR_STOP=1 -c "DROP TABLE IF EXISTS \"$name_Table\";"
 
-SELECT event_time, event_type, product_id,
-    LAG(event_time) OVER (
-        PARTITION BY user_id, user_session, event_type, product_id
-        ORDER BY event_time) AS previous_time
-FROM customers;
+psql -d piscineds -v ON_ERROR_STOP=1 -c "CREATE TABLE \"$name_Table\" (
+    event_time TIMESTAMPTZ,
+    event_type VARCHAR(50),
+    product_id INTEGER,
+    price NUMERIC(10,2),
+    user_id BIGINT,
+    user_session UUID
+);"
+
+echo "création table customers"
+psql -d piscineds -v ON_ERROR_STOP=1 -c "GRANT ALL PRIVILEGES ON TABLE \"$name_Table\" TO \"gschwart\";"
+
+# UNION ALL fusionne les tables et conserve les doublons contrairement à UNION
+psql -d piscineds -v ON_ERROR_STOP=1 -c "
+INSERT INTO customers
+SELECT * FROM data_2022_oct
+UNION ALL
+SELECT * FROM data_2022_nov
+UNION ALL
+SELECT * FROM data_2022_dec
+UNION ALL
+SELECT * FROM data_2023_jan
+UNION ALL
+SELECT * FROM data_2023_feb;"

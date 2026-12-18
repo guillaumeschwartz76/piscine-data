@@ -33,6 +33,24 @@ RUN chmod +x /usr/local/bin/generateTable.sh
 COPY ./tools/generateTable2.sh /usr/local/bin/generateTable2.sh
 RUN chmod +x /usr/local/bin/generateTable2.sh
 
+COPY ./tools/generateTable3.sh /usr/local/bin/generateTable3.sh
+RUN chmod +x /usr/local/bin/generateTable3.sh
+
+COPY ./tools/generateTable4.sh /usr/local/bin/generateTable4.sh
+RUN chmod +x /usr/local/bin/generateTable4.sh
+
+COPY ./tools/generateTable5.sh /usr/local/bin/generateTable5.sh
+RUN chmod +x /usr/local/bin/generateTable5.sh
+
+COPY ./tools/generateTableA.sh /usr/local/bin/generateTableA.sh
+RUN chmod +x /usr/local/bin/generateTableA.sh
+
+COPY ./tools/generateTableB.sh /usr/local/bin/generateTableB.sh
+RUN chmod +x /usr/local/bin/generateTableB.sh
+
+COPY ./tools/generateTableC.sh /usr/local/bin/generateTableC.sh
+RUN chmod +x /usr/local/bin/generateTableC.sh
+
 USER postgres
 
 RUN echo "host all all 0.0.0.0/0 trust" >> /var/lib/postgresql/18/main/pg_hba.conf
